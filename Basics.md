@@ -27,11 +27,11 @@ void YourEntryPointMethod()
     // classes that use the resources to obtain a reference to the manager.
     AssetManager manager = new AssetManager( resolver );
 
-    // If you have custom resources, you'll need to register loaders for them here
-    // (see Custom Loaders section)
+    // If you have custom resources, you'll need to register loaders for them here [1]
     ...
 }
 ```
+[1] see [Custom Loaders](https://github.com/kartoFlane/UnityAM/wiki/Intermediate#custom-loaders) for details.
 
 # Loading
 
@@ -43,7 +43,7 @@ There are several overloads of this method available, but the most convenient is
 assetManager.Load<Texture2D>( "image.png" );
 ```
 
-You can schedule any number of assets this way, and they'll be loaded in the order they've been scheduled (most of the time - see [Custom Loaders](#custom-loaders) for details).
+You can schedule any number of assets this way, and they'll be loaded in the order they've been scheduled (most of the time - see [Custom Loaders](https://github.com/kartoFlane/UnityAM/wiki/Intermediate#custom-loaders) for details)
 
 After you've scheduled your files for loading, you need to tell the `AssetManager` to get to work. You can do that by invoking `FinishLoading()`:
 

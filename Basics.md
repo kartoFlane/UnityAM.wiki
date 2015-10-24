@@ -19,15 +19,18 @@ using AssetHandler;
 void YourEntryPointMethod()
 {
     ...
-    // This is a file resolver. It is used to resolve a path string into a FileInfo object.
-    // You'll probably never need anything other than the default RelativeResolver.
+    // This is a file resolver. It is used to resolve a path string into a
+    // FileInfo object. You'll probably never need anything other than the
+    // default RelativeResolver.
     IFileInfoResolver resolver = new RelativeResolver();
 
-    // Save the instance in your singleton holder or whatever. Something that allows your
-    // classes that use the resources to obtain a reference to the manager.
+    // Save the instance in your singleton holder or whatever.
+    // Something that allows your classes that use the resources to obtain
+    // a reference to the manager.
     AssetManager manager = new AssetManager( resolver );
 
-    // If you have custom resources, you'll need to register loaders for them here [1]
+    // If you have custom resources, you'll need to register loaders for
+    // them here [1].
     ...
 }
 ```
@@ -69,8 +72,9 @@ public class LoadingScreen : MonoBehaviour
     private void Update()
     {
         // Load for 16ms (1/60th of a second, ie. 1 frame), then return.
-        // You can load for any length of time you want, but there's not much difference
-        // between 16ms and 100ms, and keeping this value lower makes the screen more responsive
+        // You can load for any length of time you want, but there's not
+        // much difference between 16ms and 100ms, and keeping this value
+        // lower makes the screen more responsive.
         if ( assetManager.Update( 16 ) ) {
             UnityEngine.Debug.Log( "Finished loading!" );
             // Continue to the next scene...

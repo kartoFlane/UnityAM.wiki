@@ -40,10 +40,10 @@ void YourEntryPointMethod()
 
 In order to load a resource, you need to schedule it for loading using the `Load()` method in the `AssetManager`.
 
-There are several overloads of this method available, but the most convenient is `Load<T>( string path )`, where T is the type of the asset you wish to load:
+There are several overloads of this method available, but the most convenient is `Load<T>( string path )`, where `T` is the type of the asset you wish to load, and `path` is the path to the resource, either relative or absolute:
 
 ```c#
-assetManager.Load<Texture2D>( "image.png" );
+assetManager.Load<Texture2D>( "images/image.png" );
 ```
 
 You can schedule any number of assets this way, and they'll be loaded in the order they've been scheduled (most of the time - see [Custom Loaders](https://github.com/kartoFlane/UnityAM/wiki/Intermediate#custom-loaders) for details)
@@ -51,11 +51,11 @@ You can schedule any number of assets this way, and they'll be loaded in the ord
 After you've scheduled your files for loading, you need to tell the `AssetManager` to get to work. You can do that by invoking `FinishLoading()`:
 
 ```c#
-assetManager.Load<Texture2D>( "image.png" );
+assetManager.Load<Texture2D>( "images/image.png" );
 assetManager.FinishLoading();
 ```
 
-However, that method blocks until all assets are loaded, which is not a good idea when you load a lot of resources - for example, in a loading screen. In that case, you may want to tell the `AssetManager` to keep loading for some amount of time, then return, so that your game remains responsive.
+However, that method blocks until all scheduled assets are loaded, which is not a good idea when you load a lot of resources - for example, in a loading screen. In that case, you may want to tell the `AssetManager` to keep loading for some period of time, then return, so that your game remains responsive.
 
 The method you need to use in this scenario is `Update( int miliseconds )`. It also returns a boolean value, which signifies whether all assets have been loaded.  
 
@@ -67,6 +67,7 @@ public class LoadingScreen : MonoBehaviour
     private void Awake()
     {
         // Schedule assets for loading here
+        assetManager.Load<Texture2D>( "images/image.png" );
     }
     
     private void Update()
@@ -85,8 +86,31 @@ public class LoadingScreen : MonoBehaviour
 
 # Asset usage
 
-Now that you've loaded your assets, you can use the `AssetManager` to grab a reference to them. To do that, you have to use the `Get()` method. As with `Load()` previously, there's a number of overloads, but the most convenient is `Get<T>( string path )`, where T is the type of the asset:
+Now that you've loaded your assets, you can use the `AssetManager` to grab a reference to them. To do that, you have to use the `Get()` method. As with `Load()` previously, there's a number of overloads, but the most convenient is `Get<T>( string path )`, where `T` is the type of the asset:
 
 ```c#
-Texture2D texture = assetManager.Get<Texture2D>( "image.png" );
+Texture2D texture = assetManager.Get<Texture2D>( "images/image.png" );
 ```
+
+However, if you're like me, you probably won't like having to type the entire path to the resource every time you need to retrieve it. To deal with that, I add extension methods to the `AssetManager` in my project's code that allow me to reference resources by their identifier only:
+
+```c#
+public static T GetByIdentifier<T>( this AssetManager self, string identifier )
+{
+    return self.Get<T>( GetFullPath<T>( identifier ) );
+}
+
+// LoadByIdentifier...
+// UnloadByIdentifier...
+
+public static string GetFullPath<T>( string identifier )
+{
+    Type type = typeof( T );
+    if ( type == typeof( Texture2D ) ) {
+        return "images/" + identifier + ".png";
+    }
+    // ... if-cases for other resource types
+}
+```
+
+However, it only works if you have a clear directory structure for your resources (to be frank, `Texture2D` may be kind of a bad example here, since you'll probably have several subfolders in your images directory).
